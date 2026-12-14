@@ -26,8 +26,10 @@ const inBetween = (a, b, c) => {
 
 const isIntersecting = (point1, point2, point3, point4) => {
   return (
-    inBetween(point1.x, point3.x, point2.x) &&
-    inBetween(point3.y, point1.y, point4.y)
+    (inBetween(point1.x, point3.x, point2.x) &&
+      inBetween(point3.y, point1.y, point4.y)) ||
+    (inBetween(point3.x, point1.x, point4.x) &&
+      inBetween(point1.y, point3.y, point2.y))
   );
 };
 
@@ -73,7 +75,11 @@ const findIntersectionPoints = (path1, path2) => {
   for (let i = 0; i < path1.length - 1; i++) {
     for (let j = 0; j < path2.length - 1; j++) {
       if (isIntersecting(path1[i], path1[i + 1], path2[j], path2[j + 1])) {
-        points.push({ x: path2[j].x, y: path1[i].y });
+        const point = {
+          x: path1[i].x === path1[i + 1].x ? path1[i].x : path2[j].x,
+          y: path1[i].y === path1[i + 1].y ? path1[i].y : path2[j].y,
+        };
+        points.push(point);
       }
     }
   }
