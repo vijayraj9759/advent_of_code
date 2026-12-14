@@ -66,7 +66,9 @@ const findOperands = (program, pointer, modes, count) => {
   return operands;
 };
 
-const add = (program, pointer) => {
+const add = (computer) => {
+  const { program, pointer } = computer;
+
   const instruction = program[pointer];
   const positionModes = findModes(instruction);
   const operands = findOperands(program, pointer, positionModes, 2);
@@ -74,9 +76,12 @@ const add = (program, pointer) => {
   const resultAdd = program[pointer + 3];
 
   program[resultAdd] = operands[0] + operands[1];
+  computer.pointer += 4;
 };
 
-const multiply = (program, pointer) => {
+const multiply = (computer) => {
+  const { program, pointer } = computer;
+
   const instruction = program[pointer];
   const positionModes = findModes(instruction);
   const operands = findOperands(program, pointer, positionModes, 2);
@@ -84,39 +89,110 @@ const multiply = (program, pointer) => {
   const resultAdd = program[pointer + 3];
 
   program[resultAdd] = operands[0] * operands[1];
+  computer.pointer += 4;
 };
 
-const executeInput = (program, pointer, input) => {
+const executeInput = (computer) => {
+  const { program, pointer, input } = computer;
+
   program[program[pointer + 1]] = input;
+  computer.pointer += 2;
 };
 
-const output = (program, pointer) => {
+const output = (computer) => {
+  const { program, pointer } = computer;
+
   console.log(program[program[pointer + 1]]);
+  computer.pointer += 2;
+};
+
+const jumpIfTrue = (computer) => {
+  const { program, pointer } = computer;
+
+  const instruction = program[pointer];
+  const positionModes = findModes(instruction);
+  const operands = findOperands(program, pointer, positionModes, 2);
+
+  computer.pointer = operands[0] !== 0 ? operands[1] : computer.pointer + 3;
+};
+
+const jumpIfFalse = (computer) => {
+  const { program, pointer } = computer;
+
+  const instruction = program[pointer];
+  const positionModes = findModes(instruction);
+  const operands = findOperands(program, pointer, positionModes, 2);
+
+  computer.pointer = operands[0] === 0 ? operands[1] : computer.pointer + 3;
+};
+
+const jumpIfLess = (computer) => {
+  const { program, pointer } = computer;
+
+  const instruction = program[pointer];
+  const positionModes = findModes(instruction);
+  const operands = findOperands(program, pointer, positionModes, 2);
+
+  const resultAdd = program[pointer + 3];
+
+  program[resultAdd] = operands[0] < operands[1] ? 1 : 0;
+
+  computer.pointer += 4;
+};
+
+const jumpIfEqual = (computer) => {
+  const { program, pointer } = computer;
+
+  const instruction = program[pointer];
+  const positionModes = findModes(instruction);
+  const operands = findOperands(program, pointer, positionModes, 2);
+
+  const resultAdd = program[pointer + 3];
+
+  program[resultAdd] = operands[0] === operands[1] ? 1 : 0;
+
+  computer.pointer += 4;
 };
 
 const runProgram = (program, input) => {
-  let pointer = 0;
+  const computer = {
+    program,
+    pointer: 0,
+    input,
+  };
 
   while (true) {
-    switch (findOpCode(program[pointer])) {
+    switch (findOpCode(computer.program[computer.pointer])) {
       case 1:
-        add(program, pointer);
-        pointer += 4;
+        add(computer);
         break;
 
       case 2:
-        multiply(program, pointer);
-        pointer += 4;
+        multiply(computer);
         break;
 
       case 3:
-        executeInput(program, pointer, input);
-        pointer += 2;
+        executeInput(computer);
         break;
 
       case 4:
-        output(program, pointer);
-        pointer += 2;
+        output(computer);
+        break;
+
+      case 5:
+        jumpIfTrue(computer);
+        break;
+
+      case 6:
+        jumpIfFalse(computer);
+        break;
+
+      case 7:
+        jumpIfLess(computer);
+        break;
+
+      case 8:
+        jumpIfEqual(computer);
         break;
 
       case 99:
@@ -125,4 +201,4 @@ const runProgram = (program, input) => {
   }
 };
 
-console.log(runProgram(arr, 1));
+console.log(runProgram(arr, 5));
