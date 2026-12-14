@@ -45,16 +45,31 @@ const runProgram = (program) => {
   }
 };
 
-// console.log(runProgram([1, 0, 0, 0, 99]));
-// console.log(runProgram([2, 3, 0, 3, 99]));
-// console.log(runProgram([2, 4, 4, 5, 99, 0]));
-console.log(runProgram([1, 1, 1, 4, 99, 5, 6, 0, 99]));
-
-const result = (program) => {
-  program[1] = 12;
-  program[2] = 2;
+const result = (input, values) => {
+  const program = [...input];
+  program[1] = values.noun;
+  program[2] = values.verb;
 
   return runProgram(program)[0];
 };
 
-console.log(result(input));
+const findPairs = (input, target) => {
+  for (let noun = 1; noun <= 99; noun++) {
+    for (let verb = 1; verb <= 99; verb++) {
+      const pair = {
+        noun,
+        verb,
+      };
+      const firstValue = result(input, pair);
+
+      if (firstValue === target) return pair;
+    }
+  }
+
+  return { noun: -1, verb: -1 };
+};
+
+const pair = findPairs(input, 19690720);
+console.log(findPairs(input, 19690720));
+
+console.log(pair.noun * 100 + pair.verb);
