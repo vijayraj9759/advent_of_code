@@ -17,9 +17,7 @@ const fuelForEachMass = (mass) => {
 
 const fuelForEachModule = (mass) => {
   const fuel = fuelForEachMass(mass);
-  if (fuel <= 0) {
-    return 0;
-  }
+  if (fuel <= 0) return 0;
 
   return fuel + fuelForEachModule(fuel);
 };

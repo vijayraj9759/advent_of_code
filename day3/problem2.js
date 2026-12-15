@@ -19,15 +19,17 @@ const parseInstruction = (ins) => {
   return { direction, distance };
 };
 
-const addVectors = (v1, v2) => {
-  return { x: v1.x + v2.x, y: v1.y + v2.y };
-};
+const addVectors = (v1, v2) => ({ x: v1.x + v2.x, y: v1.y + v2.y });
 
 const inBetween = (a, b, c) => {
   const min = Math.min(a, c);
   const max = Math.max(a, c);
 
   return min < b && b <= max;
+};
+
+const scaleVector = (v, factor) => {
+  return { x: v.x * factor, y: v.y * factor };
 };
 
 const isIntersecting = (point1, point2, point3, point4) => {
@@ -39,15 +41,11 @@ const isIntersecting = (point1, point2, point3, point4) => {
   );
 };
 
-const scaleVector = (v, factor) => {
-  return { x: v.x * factor, y: v.y * factor };
-};
-
-const calculateEdge = (current, direction, distance) => {
+const calculateVertex = (current, direction, distance) => {
   return addVectors(scaleVector(direction, distance), current);
 };
 
-const findEdges = (instructions) => {
+const findVertices = (instructions) => {
   const directions = {
     R: { x: 1, y: 0 },
     L: { x: -1, y: 0 },
@@ -55,29 +53,36 @@ const findEdges = (instructions) => {
     D: { x: 0, y: -1 },
   };
 
-  const edges = [];
+  const vertices = [];
 
   let current = { x: 0, y: 0 };
   let totalSteps = 0;
 
-  edges.push({ position: current, steps: totalSteps });
+  vertices.push({ position: current, steps: totalSteps });
 
   for (const instruction of instructions) {
     const { direction, distance } = parseInstruction(instruction);
 
-    const edge = calculateEdge(current, directions[direction], distance);
+    const vertex = calculateVertex(current, directions[direction], distance);
 
     totalSteps += distance;
-    edges.push({ position: edge, steps: totalSteps });
+    vertices.push({ position: vertex, steps: totalSteps });
 
-    current = edges.at(-1).position;
+    current = vertices.at(-1).position;
   }
 
-  return edges;
+  return vertices;
 };
 
 const calculateSteps = (prevEdge, point) => {
   return Math.abs(point.x - prevEdge.x) + Math.abs(point.y - prevEdge.y);
+};
+
+const calculateIntersectingPoint = (p1, p2, p3) => {
+  return {
+    x: p1.x === p2.x ? p1.x : p3.x,
+    y: p1.y === p2.y ? p1.y : p3.y,
+  };
 };
 
 const calculateMinimumSteps = (path1, path2) => {
@@ -91,10 +96,11 @@ const calculateMinimumSteps = (path1, path2) => {
       const p2position2 = path2[j + 1].position;
 
       if (isIntersecting(p1position1, p1position2, p2position1, p2position2)) {
-        const intersectingPoint = {
-          x: p1position1.x === p1position2.x ? p1position1.x : p2position1.x,
-          y: p1position1.y === p1position2.y ? p1position1.y : p2position1.y,
-        };
+        const intersectingPoint = calculateIntersectingPoint(
+          p1position1,
+          p1position2,
+          p2position1,
+        );
 
         const path1Steps =
           path1[i].steps + calculateSteps(p1position1, intersectingPoint);
@@ -110,8 +116,8 @@ const calculateMinimumSteps = (path1, path2) => {
 };
 
 const minimumStepsPoint = (wire1, wire2) => {
-  const wire1Path = findEdges(wire1);
-  const wire2Path = findEdges(wire2);
+  const wire1Path = findVertices(wire1);
+  const wire2Path = findVertices(wire2);
 
   return calculateMinimumSteps(wire1Path, wire2Path);
 };
@@ -119,8 +125,8 @@ const minimumStepsPoint = (wire1, wire2) => {
 console.log(minimumStepsPoint(parseInput(wire1), parseInput(wire2)));
 
 module.exports = {
-  calculateEdge,
-  findEdges,
+  calculateEdge: calculateVertex,
+  findEdges: findVertices,
   minimumStepsPoint,
   parse: parseInput,
 };

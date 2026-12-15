@@ -4,7 +4,7 @@ const parse = (number) => {
     .map((value) => Number(value));
 };
 
-const isValidAdjacent = (array, i) => {
+const isAdjacentValid = (array, i) => {
   const count = array.reduce((count, num) => {
     return num === array[i] ? count + 1 : count;
   }, 0);
@@ -12,12 +12,12 @@ const isValidAdjacent = (array, i) => {
   return count === 2;
 };
 
-const isDoublePresent = (array) => {
+const isAdjacentPresent = (array) => {
   let hasAdjacent = false;
 
   for (let i = 0; i < array.length - 1; i++) {
     if (array[i] === array[i + 1] && !hasAdjacent) {
-      hasAdjacent = isValidAdjacent(array, i);
+      hasAdjacent = isAdjacentValid(array, i);
     }
   }
 
@@ -32,7 +32,7 @@ const isDecreasingValue = (array) => {
 };
 
 const isPasswordValid = (number) => {
-  return isDoublePresent(parse(number)) && !isDecreasingValue(parse(number));
+  return isAdjacentPresent(parse(number)) && !isDecreasingValue(parse(number));
 };
 
 const findNoOfPasswords = ({ min, max }) => {

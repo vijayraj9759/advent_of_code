@@ -154,51 +154,39 @@ const jumpIfEqual = (computer) => {
   computer.pointer += 4;
 };
 
-const runProgram = (program, input) => {
+const executeHalt = (computer) => {
+  computer.halt = true;
+};
+
+const executeMachine = (computer) => {
+  const operations = {
+    1: add,
+    2: multiply,
+    3: executeInput,
+    4: output,
+    5: jumpIfTrue,
+    6: jumpIfFalse,
+    7: jumpIfLess,
+    8: jumpIfEqual,
+    99: executeHalt,
+  };
+
+  const opCode = findOpCode(computer.program[computer.pointer]);
+
+  return operations[opCode](computer);
+};
+
+const runIntCodeProgram = (program, input) => {
   const computer = {
     program,
     pointer: 0,
     input,
+    halt: false,
   };
 
-  while (true) {
-    switch (findOpCode(computer.program[computer.pointer])) {
-      case 1:
-        add(computer);
-        break;
-
-      case 2:
-        multiply(computer);
-        break;
-
-      case 3:
-        executeInput(computer);
-        break;
-
-      case 4:
-        output(computer);
-        break;
-
-      case 5:
-        jumpIfTrue(computer);
-        break;
-
-      case 6:
-        jumpIfFalse(computer);
-        break;
-
-      case 7:
-        jumpIfLess(computer);
-        break;
-
-      case 8:
-        jumpIfEqual(computer);
-        break;
-
-      case 99:
-        return program;
-    }
+  while (!computer.halt) {
+    executeMachine(computer);
   }
 };
 
-console.log(runProgram(arr, 5));
+console.log(runIntCodeProgram(arr, 5));

@@ -13,8 +13,10 @@ const parseInstruction = (ins) => {
   return { direction, distance };
 };
 
-const addVectors = (v1, v2) => {
-  return { x: v1.x + v2.x, y: v1.y + v2.y };
+const addVectors = (v1, v2) => ({ x: v1.x + v2.x, y: v1.y + v2.y });
+
+const scaleVector = (v, factor) => {
+  return { x: v.x * factor, y: v.y * factor };
 };
 
 const inBetween = (a, b, c) => {
@@ -33,15 +35,11 @@ const isIntersecting = (point1, point2, point3, point4) => {
   );
 };
 
-const scaleVector = (v, factor) => {
-  return { x: v.x * factor, y: v.y * factor };
-};
-
-const calculatedEdge = (current, direction, distance) => {
+const calculateVertex = (current, direction, distance) => {
   return addVectors(scaleVector(direction, distance), current);
 };
 
-const findEdges = (instructions) => {
+const findVertexPoints = (instructions) => {
   const directions = {
     R: { x: 1, y: 0 },
     L: { x: -1, y: 0 },
@@ -49,27 +47,23 @@ const findEdges = (instructions) => {
     D: { x: 0, y: -1 },
   };
 
-  const edges = [];
+  const vertices = [];
   let current = { x: 0, y: 0 };
-  edges.push(current);
+  vertices.push(current);
 
   for (const instruction of instructions) {
     const { direction, distance } = parseInstruction(instruction);
 
-    const edgeInDirection = calculatedEdge(
-      current,
-      directions[direction],
-      distance,
-    );
+    const vertex = calculateVertex(current, directions[direction], distance);
 
-    edges.push(edgeInDirection);
-    current = edges.at(-1);
+    vertices.push(vertex);
+    current = vertices.at(-1);
   }
 
-  return edges;
+  return vertices;
 };
 
-const findIntersectionPoints = (path1, path2) => {
+const findIntersectingPoints = (path1, path2) => {
   const points = [];
 
   for (let i = 0; i < path1.length - 1; i++) {
@@ -91,7 +85,7 @@ const manHattanDistanceFromOrigin = (point) => {
   return Math.abs(point.x) + Math.abs(point.y);
 };
 
-const findClosestDistance = (points) => {
+const closestDistance = (points) => {
   let min = Infinity;
 
   for (const point of points) {
@@ -102,20 +96,20 @@ const findClosestDistance = (points) => {
 };
 
 const closestIntersectionPoint = (wire1, wire2) => {
-  const wire1Path = findEdges(wire1);
-  const wire2Path = findEdges(wire2);
+  const wire1Path = findVertexPoints(wire1);
+  const wire2Path = findVertexPoints(wire2);
 
-  const intersectionPoints = findIntersectionPoints(wire1Path, wire2Path);
+  const intersectionPoints = findIntersectingPoints(wire1Path, wire2Path);
 
-  return findClosestDistance(intersectionPoints);
+  return closestDistance(intersectionPoints);
 };
 
 console.log(closestIntersectionPoint(parseInput(wire1), parseInput(wire2)));
 
 module.exports = {
-  directionPoints: calculatedEdge,
-  visitedPoints: findEdges,
+  directionPoints: calculateVertex,
+  visitedPoints: findVertexPoints,
   manHattanDistanceFromOrigin,
-  closestIntersectionPoint,
+  closestIntersectionPoint: closestIntersectionPoint,
   parse: parseInput,
 };
