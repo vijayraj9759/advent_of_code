@@ -11,12 +11,12 @@ const input = [
   138977, 137325, 113279, 111160, 145219, 107037, 97361, 72949, 52997, 121614,
 ];
 
-const fuelForEachMass = (mass) => {
+const calculateFuel = (mass) => {
   return Math.floor(mass / 3) - 2;
 };
 
 const fuelForEachModule = (mass) => {
-  const fuel = fuelForEachMass(mass);
+  const fuel = calculateFuel(mass);
   if (fuel <= 0) return 0;
 
   return fuel + fuelForEachModule(fuel);
